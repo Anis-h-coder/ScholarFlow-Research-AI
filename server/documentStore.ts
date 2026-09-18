@@ -431,6 +431,10 @@ class DocumentStore {
     return this.documents.get(id);
   }
 
+  public get(id: string): ResearchDocument | undefined {
+    return this.documents.get(id);
+  }
+
   public getByIds(ids: string[]): ResearchDocument[] {
     return ids
       .map((id) => this.documents.get(id))

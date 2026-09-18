@@ -12,6 +12,9 @@ import {
   generateHypotheses,
   draftPaperSection,
   exportCitations,
+  executePaperAnalysis,
+  executePaperComparison,
+  executeMultiPaperSynthesis,
 } from './server/researchEngine.js';
 
 const upload = multer({
@@ -181,6 +184,48 @@ async function startServer() {
     } catch (err: any) {
       console.error('Command execution error:', err);
       res.status(500).json({ error: err.message || 'Internal command failure.' });
+    }
+  });
+
+  // 4b. POST /api/papers/analyze
+  app.post('/api/papers/analyze', async (req, res) => {
+    try {
+      const { document_id, custom_focus } = req.body;
+      if (!document_id) {
+        return res.status(400).json({ error: 'document_id is required for paper analysis.' });
+      }
+      const result = await executePaperAnalysis(document_id, custom_focus);
+      res.json({ success: true, data: result });
+    } catch (err: any) {
+      console.error('Paper analysis error:', err);
+      res.status(500).json({ error: err.message || 'Failed to analyze paper.' });
+    }
+  });
+
+  // 4c. POST /api/papers/compare
+  app.post('/api/papers/compare', async (req, res) => {
+    try {
+      const { document_ids } = req.body;
+      if (!document_ids || !Array.isArray(document_ids) || document_ids.length < 2) {
+        return res.status(400).json({ error: 'At least two document_ids are required for side-by-side comparison.' });
+      }
+      const result = await executePaperComparison(document_ids);
+      res.json({ success: true, data: result });
+    } catch (err: any) {
+      console.error('Paper comparison error:', err);
+      res.status(500).json({ error: err.message || 'Failed to compare papers.' });
+    }
+  });
+
+  // 4d. POST /api/papers/synthesize
+  app.post('/api/papers/synthesize', async (req, res) => {
+    try {
+      const { document_ids, topic } = req.body;
+      const result = await executeMultiPaperSynthesis(document_ids || [], topic);
+      res.json({ success: true, data: result });
+    } catch (err: any) {
+      console.error('Paper synthesis error:', err);
+      res.status(500).json({ error: err.message || 'Failed to synthesize papers.' });
     }
   });
 

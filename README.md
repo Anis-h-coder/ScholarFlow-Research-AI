@@ -1,23 +1,53 @@
-# ScholarFlow Research AI
+# ScholarFlow
 
-ScholarFlow is an evidence-grounded research workspace and synthesis engine designed for academic researchers, scientific teams, and students. It combines local paper corpus indexing, multi-document comparative synthesis, automated literature retrieval, and scientific writing assistance.
+ScholarFlow is an evidence-grounded research assistant and literature synthesis engine designed for academic researchers, scientific teams, and students. Built around the core research lifecycle (**Upload → Understand → Question → Compare → Synthesize → Write**), it provides dense semantic indexing, side-by-side comparative matrices, thematic literature synthesis, and citation-backed academic drafting.
 
 ---
 
-## Key Features
+## Core Research Modules
 
-- **Document Analysis & Corpus Ingestion**: Upload research papers in PDF, Word (`.docx`), Markdown (`.md`), or plain text (`.txt`). Includes automatic extraction of abstracts, sections, authors, publication years, word counts, and estimated reading times.
-- **Natural Language Research Querying**: Ask nuanced technical questions across your uploaded papers. Answers provide grounded citations and can optionally pull relevant open-access works from OpenAlex.
-- **Quick Paper Actions**: Run targeted one-click analyses on any paper or selected corpus:
-  - Structured executive summary
-  - Objectives, problem statements, and real-world impact
-  - Key insights, methodology details, and trade-offs
-  - Evidence and quantitative benchmark extraction
-- **Comprehensive Research Reports**: Generate multi-document synthesis briefs comparing paradigms, algorithmic trade-offs, and empirical findings across your literature.
-- **Scientific Hypothesis Formulation**: Formulate falsifiable hypotheses with explicit null hypotheses ($H_0$), independent/dependent variables, theoretical justification, falsification criteria, and testing protocols.
-- **Academic Paper Writer**: Draft structured manuscript sections (Abstract, Introduction, Related Work, Methodology, Results & Discussion, and Limitations) grounded in your active corpus.
-- **Bibliographic Citations**: Export source references in APA 7th edition, MLA 9th edition, or BibTeX format.
-- **Interactive System & API Console**: Built-in interactive API tester with cURL snippet generators, OpenAPI specifications, and live health monitoring.
+ScholarFlow organizes research workflows into 5 dedicated, high-impact modules:
+
+1. **Research Q&A (`/api/query`)**
+   - Natural language queries evaluated across uploaded research papers.
+   - Powered by dense semantic embeddings (`text-embedding-004`) and conceptual term matching.
+   - Includes pinpoint evidence passages with exact section names, page citations (e.g. `[Paper 1, Methodology, p. 3]`), relevance scores, and interactive follow-up research questions.
+
+2. **Paper Analysis (`/api/papers/analyze`)**
+   - Deep single-paper structured breakdown across 6 rigorous academic dimensions:
+     - **Summary**: High-level problem statement and scientific contribution.
+     - **Objective**: Stated research goals, problem definition, and hypotheses.
+     - **Methodology**: Experimental setup, model architecture, and training details.
+     - **Key Findings**: Primary empirical and theoretical takeaways.
+     - **Limitations & Boundaries**: Explicit failure cases, resource constraints, and unaddressed domains.
+     - **Quantitative Evidence**: Extracted benchmark numbers, metrics, and experimental scores.
+
+3. **Paper Comparison (`/api/papers/compare`)**
+   - Side-by-side evaluation matrix directly contrasting **Objective**, **Method**, **Dataset & Scope**, **Results**, and **Limitations** across 2 or more selected papers.
+   - Cross-paper synthesis cards identifying **Methodological Differences**, **Compute & Performance Trade-offs**, and **Complementary Strengths**.
+
+4. **Multi-Paper Synthesis (`/api/papers/synthesize`)**
+   - Thematic literature synthesis on any user-specified research topic or architectural direction.
+   - Extracts:
+     - **Executive Synthesis**: Unified summary of current state-of-the-art literature.
+     - **Cross-Paper Consensus**: Principles and conclusions universally supported across papers.
+     - **Methodological Divergences & Trade-offs**: Where authors disagree on design, training, or modeling.
+     - **Open Research Gaps**: Unresolved scientific questions and promising future work.
+     - **Pinpoint Source Citations**: Direct quoted excerpts tied to author, section, and page number.
+
+5. **Academic Writer (`/api/drafts`)**
+   - Context-aware manuscript drafting studio for standard academic sections:
+     - *Abstract*, *Introduction*, *Related Work*, *Methodology*, *Results & Discussion*, and *Limitations & Future Work*.
+   - Allows configurable tone (Formal Academic, Concise/Empirical, Critical Literature Review, Exploratory Discussion) and length (Brief, Standard, Comprehensive).
+   - Generates properly cited markdown with formatted KaTeX formulas.
+
+---
+
+## Additional Features
+
+- **Corpus Management & Document Parsing**: Drag-and-drop or manual upload for PDF, Word (`.docx`), Markdown (`.md`), and plain text (`.txt`) papers. Automatically parses title, authors, year, abstract, sections, word counts, and estimated reading time.
+- **One-Click BibTeX Export**: Instant citation copy button in the research sidebar to export clean BibTeX references for all selected publications.
+- **KaTeX Mathematical Typography**: Native rendering of LaTeX math expressions ($E = mc^2$, loss functions, and matrices) in both inline and display blocks.
 
 ---
 
@@ -25,8 +55,8 @@ ScholarFlow is an evidence-grounded research workspace and synthesis engine desi
 
 - **Frontend**: React 19, TypeScript, Tailwind CSS v4, Motion, Lucide Icons
 - **Mathematical Typography & Markdown**: `react-markdown`, `remark-math`, `remark-gfm`, `rehype-katex`, `katex`
-- **Backend**: Node.js, Express, TSX, Multer
-- **AI Engine**: `@google/genai` (Google Gen AI SDK with automatic guided research fallback)
+- **Backend**: Node.js, Express, TSX, Multer, PDF-Parse, Mammoth
+- **AI & Embedding Engine**: `@google/genai` (Gemini API with fallback to built-in guided heuristic analysis when running offline)
 
 ---
 
@@ -39,26 +69,23 @@ ScholarFlow is an evidence-grounded research workspace and synthesis engine desi
 
 ### Installation
 
-1. Clone or extract the repository.
-2. Install dependencies:
-
 ```bash
 npm install
 ```
 
 ### Environment Configuration
 
-Create a `.env` file in the root directory (or copy from `.env.example`):
+Create a `.env` file in the root directory (refer to `.env.example`):
 
 ```env
-# Optional: Set your Gemini API key for live AI synthesis
-# If omitted, ScholarFlow operates in Guided Research Scaffolding mode.
+# Optional: Set your Gemini API key for live AI synthesis & neural embeddings
+# If omitted, ScholarFlow operates with guided analytical heuristic scaffolding.
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
 ### Development
 
-Run the full-stack development server (Express backend + Vite client on port `3000`):
+Run the full-stack dev server (Express backend + Vite client on port `3000`):
 
 ```bash
 npm run dev
@@ -66,9 +93,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Production Build & Deployment
-
-To compile both client and backend bundles for production:
+### Production Build
 
 ```bash
 npm run build
@@ -77,26 +102,26 @@ npm start
 
 ---
 
-## API Overview
+## API Reference
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | System health check and model connection status |
+| `GET` | `/health` | System health check and model connectivity status |
 | `GET` | `/api/documents` | List all indexed papers in the research corpus |
-| `POST` | `/api/documents/upload` | Upload and parse PDF, DOCX, TXT, or MD documents |
-| `DELETE` | `/api/documents/:id` | Remove a document from the corpus registry |
-| `POST` | `/api/documents/reset` | Reset corpus to default verified AI research sample papers |
-| `POST` | `/api/commands` | Execute quick action (`summary`, `objectives_impact`, `key_insights`, `evidence_extraction`) |
-| `POST` | `/api/query` | Ask natural-language questions across active papers |
-| `POST` | `/api/reports` | Generate a comprehensive multi-paper synthesis report |
-| `POST` | `/api/hypotheses` | Formulate falsifiable scientific hypotheses |
-| `POST` | `/api/drafts` | Draft academic paper sections |
-| `POST` | `/api/citations/export` | Export formatted references (APA, MLA, BibTeX) |
-| `GET` | `/api/literature/search` | Search external open-access literature (OpenAlex) |
-| `GET` | `/api/docs/spec` | OpenAPI 3.0 specification for the workspace API |
+| `POST` | `/api/documents/upload` | Upload and extract content from PDF, DOCX, TXT, or MD documents |
+| `DELETE` | `/api/documents/:id` | Remove a document from the active corpus |
+| `POST` | `/api/documents/reset` | Reset corpus to default verified research papers |
+| `POST` | `/api/query` | Ask natural-language questions with semantic retrieval & citations |
+| `POST` | `/api/papers/analyze` | Single-paper 6-dimension structured analysis |
+| `POST` | `/api/papers/compare` | Side-by-side comparative matrix across 2+ publications |
+| `POST` | `/api/papers/synthesize` | Thematic literature synthesis (consensus, divergences, research gaps) |
+| `POST` | `/api/drafts` | Draft academic paper sections grounded in active corpus |
+| `POST` | `/api/citations/export` | Export formatted references (BibTeX, APA, MLA) |
+| `GET` | `/api/literature/search` | External open-access paper lookup via OpenAlex |
 
 ---
 
 ## License
 
 MIT
+

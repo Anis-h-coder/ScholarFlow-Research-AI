@@ -13,6 +13,7 @@ import {
   FileText,
   CheckCircle2,
   ArrowRight,
+  Bookmark,
 } from 'lucide-react';
 import { QueryResult, ResearchDocument } from '../types';
 import { MathMarkdown } from './MathMarkdown';
@@ -297,6 +298,44 @@ export const QueryView: React.FC<QueryViewProps> = ({
           <div className="p-6 sm:p-7 text-sm">
             <MathMarkdown content={cleanMarkdownAnswer} />
           </div>
+
+          {/* Semantic Grounded Evidence Passages with Pinpoint Citations */}
+          {result.semantic_passages && result.semantic_passages.length > 0 && (
+            <div className="border-t border-slate-100 p-5 bg-indigo-50/25">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center space-x-2">
+                  <Bookmark className="w-4 h-4 text-indigo-600" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    Pinpoint Evidence Passages ({result.semantic_passages.length})
+                  </h4>
+                </div>
+                <span className="text-[10px] text-indigo-700 bg-indigo-100/80 font-mono px-2 py-0.5 rounded-full font-medium">
+                  Dense Embedding + Semantic Retrieval
+                </span>
+              </div>
+              <div className="space-y-2.5">
+                {result.semantic_passages.map((p, idx) => (
+                  <div key={idx} className="p-3 bg-white border border-slate-200/90 rounded-xl text-xs space-y-1.5 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded text-[11px]">
+                        {p.citation_label}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-mono">
+                        Page {p.page} • {(p.score * 100).toFixed(0)}% confidence
+                      </span>
+                    </div>
+                    <p className="text-slate-700 text-xs leading-relaxed italic border-l-2 border-indigo-400 pl-2.5 my-1">
+                      "{p.text}"
+                    </p>
+                    <div className="text-[11px] text-slate-500 font-medium flex items-center justify-between">
+                      <span>{p.relevance_reason}</span>
+                      <span className="text-[10px] text-slate-400 italic">{p.official_title || p.paper_title}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Interactive Follow-Up Questions Exploration */}
           {result.follow_up_questions && result.follow_up_questions.length > 0 && (

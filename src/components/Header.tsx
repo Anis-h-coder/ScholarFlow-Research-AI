@@ -2,13 +2,10 @@ import React from 'react';
 import {
   BookOpen,
   Search,
-  Zap,
   FileText,
-  FlaskConical,
-  PenTool,
-  Quote,
-  Terminal,
+  GitCompare,
   Layers,
+  PenTool,
   Sparkles,
   ShieldCheck,
 } from 'lucide-react';
@@ -30,13 +27,11 @@ export const Header: React.FC<HeaderProps> = ({
   totalDocCount = 0,
 }) => {
   const tabs: Array<{ id: ActiveTab; label: string; icon: React.ReactNode; badge?: string }> = [
-    { id: 'query', label: 'Ask Questions', icon: <Search className="w-3.5 h-3.5" /> },
-    { id: 'commands', label: 'Quick Actions', icon: <Zap className="w-3.5 h-3.5" /> },
-    { id: 'reports', label: 'Summary Reports', icon: <FileText className="w-3.5 h-3.5" /> },
-    { id: 'hypotheses', label: 'Test Ideas', icon: <FlaskConical className="w-3.5 h-3.5" /> },
-    { id: 'drafts', label: 'Paper Writer', icon: <PenTool className="w-3.5 h-3.5" /> },
-    { id: 'citations', label: 'Citations', icon: <Quote className="w-3.5 h-3.5" /> },
-    { id: 'api_docs', label: 'System Status', icon: <Terminal className="w-3.5 h-3.5" /> },
+    { id: 'qa', label: 'Research Q&A', icon: <Search className="w-3.5 h-3.5" /> },
+    { id: 'analysis', label: 'Paper Analysis', icon: <FileText className="w-3.5 h-3.5" /> },
+    { id: 'compare', label: 'Paper Comparison', icon: <GitCompare className="w-3.5 h-3.5" /> },
+    { id: 'synthesis', label: 'Multi-Paper Synthesis', icon: <Layers className="w-3.5 h-3.5" /> },
+    { id: 'writer', label: 'Academic Writer', icon: <PenTool className="w-3.5 h-3.5" /> },
   ];
 
   return (

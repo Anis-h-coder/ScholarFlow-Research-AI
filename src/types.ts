@@ -72,6 +72,18 @@ export interface OpenAlexWork {
   abstract: string;
 }
 
+export interface SemanticPassage {
+  citation_label: string;
+  paper_title: string;
+  official_title: string;
+  section_title: string;
+  page: number;
+  text: string;
+  score: number;
+  match_type: string;
+  relevance_reason?: string;
+}
+
 export interface QueryResult {
   query: string;
   mode: 'ai_model' | 'guided_extractive';
@@ -84,6 +96,7 @@ export interface QueryResult {
     supporting_count: number;
     ignored_count: number;
   };
+  semantic_passages?: SemanticPassage[];
   sources_used: Array<{
     type: 'document' | 'openalex';
     id: string;
@@ -107,6 +120,77 @@ export interface QueryResult {
   }>;
   follow_up_questions?: string[];
   openalex_results?: OpenAlexWork[];
+}
+
+export interface PaperAnalysisResult {
+  doc_id: string;
+  title: string;
+  official_title?: string;
+  authors: string;
+  year: number;
+  mode: 'ai_model' | 'guided_extractive';
+  model_used: string;
+  summary: string;
+  objective: string;
+  methodology: string;
+  key_findings: string[];
+  limitations: string[];
+  quantitative_evidence: Array<{
+    metric: string;
+    value: string;
+    context: string;
+  }>;
+  markdown: string;
+  sources: Array<{ id: string; title: string; authors: string; year: number }>;
+}
+
+export interface PaperComparisonColumn {
+  doc_id: string;
+  paper_index: number;
+  title: string;
+  official_title: string;
+  authors: string;
+  year: number;
+  objective: string;
+  method: string;
+  dataset: string;
+  results: string;
+  limitations: string;
+}
+
+export interface PaperComparisonResult {
+  papers: PaperComparisonColumn[];
+  synthesis_summary: string;
+  comparison_points: {
+    methodological_differences: string[];
+    performance_tradeoffs: string[];
+    complementary_strengths: string[];
+  };
+  markdown_matrix?: string;
+  mode: 'ai_model' | 'guided_extractive';
+  model_used: string;
+  sources: Array<{ id: string; title: string; authors: string; year: number }>;
+}
+
+export interface MultiPaperSynthesisResult {
+  topic: string;
+  document_ids: string[];
+  mode: 'ai_model' | 'guided_extractive';
+  model_used: string;
+  executive_summary: string;
+  consensus_findings: string[];
+  divergences_and_tradeoffs: string[];
+  methodology_comparison: string[];
+  limitations_and_gaps: string[];
+  markdown_report: string;
+  sources: Array<{ id: string; title: string; authors: string; year: number }>;
+  source_citations?: Array<{
+    citation_label: string;
+    paper_title: string;
+    section: string;
+    page: number;
+    snippet: string;
+  }>;
 }
 
 export interface ReportResult {
@@ -305,10 +389,8 @@ export interface HealthState {
 }
 
 export type ActiveTab =
-  | 'query'
-  | 'commands'
-  | 'reports'
-  | 'hypotheses'
-  | 'drafts'
-  | 'citations'
-  | 'api_docs';
+  | 'qa'
+  | 'analysis'
+  | 'compare'
+  | 'synthesis'
+  | 'writer';

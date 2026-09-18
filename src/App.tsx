@@ -4,17 +4,15 @@ import { CorpusDashboardHeader } from './components/CorpusDashboardHeader';
 import { DocumentSidebar } from './components/DocumentSidebar';
 import { DocumentModal } from './components/DocumentModal';
 import { QueryView } from './components/QueryView';
-import { CommandsView } from './components/CommandsView';
-import { ReportView } from './components/ReportView';
-import { HypothesisView } from './components/HypothesisView';
+import { PaperAnalysisView } from './components/PaperAnalysisView';
+import { PaperComparisonView } from './components/PaperComparisonView';
+import { MultiPaperSynthesisView } from './components/MultiPaperSynthesisView';
 import { DraftView } from './components/DraftView';
-import { CitationsView } from './components/CitationsView';
-import { ApiDocsView } from './components/ApiDocsView';
 import { ActiveTab, HealthState, ResearchDocument } from './types';
 import { Menu, X, Layers, AlertCircle, ArrowLeft } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('query');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('qa');
   const [documents, setDocuments] = useState<ResearchDocument[]>([]);
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
   const [health, setHealth] = useState<HealthState | null>(null);
@@ -161,14 +159,12 @@ export default function App() {
 
         {/* Primary Functional Content View */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto h-full min-h-0">
-          {activeTab !== 'api_docs' && (
-            <CorpusDashboardHeader
-              documents={documents}
-              selectedDocIds={selectedDocIds}
-            />
-          )}
+          <CorpusDashboardHeader
+            documents={documents}
+            selectedDocIds={selectedDocIds}
+          />
 
-          {selectedDocIds.length === 0 && activeTab !== 'api_docs' && (
+          {selectedDocIds.length === 0 && (
             <div className="mb-4 p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl text-xs text-amber-900 flex items-center justify-between shadow-2xs">
               <div className="flex items-center space-x-2">
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -185,52 +181,38 @@ export default function App() {
             </div>
           )}
 
-          {activeTab === 'query' && (
+          {activeTab === 'qa' && (
             <QueryView
               documents={documents}
               selectedDocIds={selectedDocIds}
             />
           )}
 
-          {activeTab === 'commands' && (
-            <CommandsView
+          {activeTab === 'analysis' && (
+            <PaperAnalysisView
               documents={documents}
               selectedDocIds={selectedDocIds}
             />
           )}
 
-          {activeTab === 'reports' && (
-            <ReportView
+          {activeTab === 'compare' && (
+            <PaperComparisonView
               documents={documents}
               selectedDocIds={selectedDocIds}
             />
           )}
 
-          {activeTab === 'hypotheses' && (
-            <HypothesisView
+          {activeTab === 'synthesis' && (
+            <MultiPaperSynthesisView
               documents={documents}
               selectedDocIds={selectedDocIds}
             />
           )}
 
-          {activeTab === 'drafts' && (
+          {activeTab === 'writer' && (
             <DraftView
               documents={documents}
               selectedDocIds={selectedDocIds}
-            />
-          )}
-
-          {activeTab === 'citations' && (
-            <CitationsView
-              documents={documents}
-              selectedDocIds={selectedDocIds}
-            />
-          )}
-
-          {activeTab === 'api_docs' && (
-            <ApiDocsView
-              health={health}
-              onRefreshHealth={fetchHealth}
             />
           )}
         </main>
